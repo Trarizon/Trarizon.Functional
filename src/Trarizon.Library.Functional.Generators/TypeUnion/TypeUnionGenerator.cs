@@ -92,7 +92,7 @@ public sealed partial class TypeUnionGenerator : IIncrementalGenerator
             using var sw = new StringWriter();
             using var writer = new IndentedTextWriter(sw);
             EmitTypeUnion(writer, data, env);
-            context.AddSource(parseInfo.FileHintName, sw.ToString());
+            context.AddSource($"{parseInfo.FileHintName}.g.cs", sw.ToString());
         }
         catch (Exception ex)
         {

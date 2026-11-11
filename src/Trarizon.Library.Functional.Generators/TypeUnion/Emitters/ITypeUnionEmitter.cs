@@ -25,5 +25,5 @@ internal interface ITypeUnionEmitter
 
     void EmitHelperMembers(IndentedTextWriter writer, Env env, TypeUnionData data);
 
-    void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, bool returnsVoid, Func<string, string> exprReturn);
+    void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, string interfaceType, bool returnsVoid, Func<string, string> exprReturn);
 }

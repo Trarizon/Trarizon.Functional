@@ -1,5 +1,7 @@
-﻿using N;
+﻿using BenchmarkDotNet.Running;
+using N;
 using System.Collections;
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -8,6 +10,9 @@ using System.Text.Json;
 using Trarizon.Library.Functional;
 using Trarizon.Library.Functional.CompilerServices;
 using Trarizon.Library.Functional.Unions;
+
+BenchmarkRunner.Run<Trarizon.Run.Benchmarks.InterfaceCallBenchmarks>();
+return;
 
 Console.WriteLine("Hello, World!");
 
@@ -40,7 +45,7 @@ var str = uu switch
 };
 
 MyUnion mu = default;
-
+Unsafe.As<ICollection<int>>(new object());
 
 if (U.TryCreate("114514", out var u))
 {
@@ -56,6 +61,7 @@ var text = obju switch
 {
     string s => s,
     List<char> chars => new string(chars.ToArray()),
+
 };
 
 if (obju is string objus)
@@ -151,10 +157,17 @@ partial struct MyUnion
 {
 }
 
-[TypeUnion(typeof(string), typeof(List<char>), typeof(int),
+[TypeUnion(typeof(string), typeof(List<char>), typeof(ValueType),
     ShareInterfaces = UnionShareInterfaceOption.Explicit,
     LanguageUnionSupport = true)]
 partial struct MyObjectUnion
+{
+
+}
+
+[TypeUnion(typeof(List<int>), typeof(HashSet<int>),
+    ShareInterfaces = UnionShareInterfaceOption.Explicit)]
+partial struct MyUnmanagedUnion
 {
 
 }

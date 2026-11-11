@@ -133,6 +133,7 @@ static partial class DataExtensions
 {
     extension(VariantTypeKind kind)
     {
+        public bool IsReference => kind is VariantTypeKind.Reference;
         public bool IsUnmanaged => kind is VariantTypeKind.Unmanaged || kind.IsPointer;
         public bool IsGenericable => kind is not VariantTypeKind.Void && !kind.IsPointer;
         public bool IsPointer => kind is VariantTypeKind.Pointer or VariantTypeKind.FunctionPointer;

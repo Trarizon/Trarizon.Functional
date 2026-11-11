@@ -18,10 +18,9 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
     {
         return variant.TypeData.TypeKind switch
         {
-            VariantTypeKind.FunctionPointer => $"{@this}.{f_unmanaged}.{f_ptr}",
+            { IsReference: true } => $"{@this}.{f_obj}",
+            { IsPointer: true } => $"{@this}.{f_unmanaged}.{f_ptr}",
             VariantTypeKind.Managed => $"{@this}.{f_managed_pfx}{variant.FieldId}",
-            VariantTypeKind.Pointer => $"{@this}.{f_unmanaged}.{f_ptr}",
-            VariantTypeKind.Reference => $"{@this}.{f_obj}",
             VariantTypeKind.Unmanaged => $"{@this}.{f_unmanaged}.{f_unmanaged_pfx}{variant.FieldId}",
             var v => throw new NotSupportedException($"TypeKind {v} does not have related field"),
         };
@@ -31,7 +30,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
     {
         var fieldFQTypeName = variant.TypeData.TypeKind switch
         {
-            VariantTypeKind.Reference => "object",
+            { IsReference: true } => "object",
             { IsPointer: true } => "global::System.IntPtr",
             _ => variant.TypeData.FullyQName,
         };
@@ -64,9 +63,9 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         };
         writer.WriteLine($"private readonly {flagType} {f_flag};");
 
-        if (data.Variants.Any(x => x.TypeData.TypeKind is VariantTypeKind.Reference))
+        if (data.Variants.Any(x => x.TypeData.TypeKind.IsReference))
         {
-            writer.WriteLine($"private readonly object? {f_obj};");
+            writer.WriteLine($"private readonly object {f_obj};");
         }
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind is VariantTypeKind.Managed))
         {
@@ -104,14 +103,20 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         writer.WriteLine($"switch (this.{f_flag})");
         using (writer.EnterBracketIndentScope('{'))
         {
-            foreach (var variant in data.Variants)
+            foreach (var variant in data.Variants.Where(x => !x.TypeData.TypeKind.IsReference))
             {
                 writer.WriteLine($"case {variant.Id}:");
-                if (variant.TypeData.TypeKind is VariantTypeKind.Reference)
-                    writer.WriteLine($"    return this.{f_obj};");
-                else
-                    writer.WriteLine($"    return {ExprVariantToT(variant, variant.TypeData.FullyQName)};");
+                writer.WriteLine($"    return {ExprVariantToT(variant, variant.TypeData.FullyQName)};");
             }
+
+            bool hasReference = false;
+            foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind.IsReference))
+            {
+                hasReference = true;
+                writer.WriteLine($"case {variant.Id}:");
+            }
+            if (hasReference)
+                writer.WriteLine($"    return this.{f_obj};");
         }
         writer.WriteLine($"return null;");
     }
@@ -142,7 +147,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
                         if (variant.TypeData.IsRefLikeType)
                             writer.WriteLine($"return false;");
                         else
-                            writer.WriteLine($"return {ExprVariantToT(variant, variant.TypeData.FullName)} is {typeArg0};");
+                            writer.WriteLine($"return {ExprVariantToT(variant, variant.TypeData.FullyQName)} is {typeArg0};");
                     }
                 }
             }
@@ -332,7 +337,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
 
     public void EmitDangerousGetValueMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data, string typeArg0)
     {
-        if (data.Variants.Any(x => x.TypeData.TypeKind is VariantTypeKind.Reference))
+        if (data.Variants.Any(x => x.TypeData.TypeKind.IsReference))
         {
             writer.WriteLine($"if (!typeof(T).IsValueType)");
             writer.WriteLine($"    return ref global::System.Runtime.CompilerServices.Unsafe.As<object, {typeArg0}>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef<object>(in this.{f_obj}));");
@@ -361,7 +366,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         writer.WriteLine($"return ref *(void**)global::System.Runtime.CompilerServices.Unsafe.AsPointer(ref global::System.Runtime.CompilerServices.Unsafe.AsRef<{t_unmanaged}>(in this.{f_unmanaged}));");
     }
 
-    public void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, bool returnsVoid, Func<string, string> exprReturn)
+    public void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, string interfaceType, bool returnsVoid, Func<string, string> exprReturn)
     {
         writer.WriteLine($"switch (this.{f_flag})");
         using (writer.EnterBracketIndentScope('{'))
@@ -374,12 +379,13 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
                 writer.WriteLine($"case {variant.Id}:");
                 if (returnsVoid)
                 {
-                    writer.WriteLine($"    {exprReturn(ExprVariantToT(variant, variant.TypeData.FullyQName))};");
+                    // We can directly cast fields to interface type, no need to cast to variant type first.
+                    writer.WriteLine($"    {exprReturn($"({interfaceType})({ExprVariantFieldAccess(variant)})")};");
                     writer.WriteLine($"    return;");
                 }
                 else
                 {
-                    writer.WriteLine($"    return {exprReturn(ExprVariantToT(variant, variant.TypeData.FullyQName))};");
+                    writer.WriteLine($"    return {exprReturn($"({interfaceType})({ExprVariantFieldAccess(variant)})")};");
                 }
             }
         }

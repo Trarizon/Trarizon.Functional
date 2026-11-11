@@ -37,7 +37,7 @@ partial class TypeUnionGenerator
 
         writer.WriteLine();
 
-        ITypeUnionEmitter emitter = data.Variants.All(x => x.TypeData.TypeKind is VariantTypeKind.Reference or VariantTypeKind.Void)
+        ITypeUnionEmitter emitter = data.Variants.All(x => x.TypeData.TypeKind is { IsReference: true } or VariantTypeKind.Void)
             ? new TUObjectOnlyEmitter()
             : new TUDefaultEmitter();
 
@@ -114,9 +114,6 @@ partial class TypeUnionGenerator
                 EmitEqualityMethods(writer, emitter, data, env);
                 writer.WriteLine();
                 writer.WriteLine("#endregion");
-                writer.WriteLine();
-
-                EmitIUnionExplicitInterfaceMembers(writer, data, env);
                 writer.WriteLine();
 
                 if (data.SharedInterfaces?.Length > 0)
@@ -677,44 +674,6 @@ partial class TypeUnionGenerator
         }
     }
 
-    // emit: IUnion
-
-    private void EmitIUnionExplicitInterfaceMembers(IndentedTextWriter writer, TypeUnionData data, Env env)
-    {
-        if (!env.IUnion)
-            return;
-
-        if (data.Variants.Any(x => !x.TypeData.IsObjectDerived))
-            return;
-
-        bool hasObj = data.Variants.Any(x => x.TypeData.TypeKind is VariantTypeKind.Reference);
-
-        writer.WriteLine(Utils.GeneratedCodeAttributeList);
-        writer.WriteLine($"object? global::System.Runtime.CompilerServices.IUnion.Value");
-        using (writer.EnterBracketIndentScope('{'))
-        {
-            writer.WriteLine("get");
-            using (writer.EnterBracketIndentScope('{'))
-            {
-                writer.WriteLine("switch (this.__um_flag)");
-                using (writer.EnterBracketIndentScope('{'))
-                {
-                    writer.WriteLine($"case {LiteralFlag(0, data)}:");
-                    writer.WriteLine($"    return null;");
-                    foreach (var variant in data.Variants)
-                    {
-                        writer.WriteLine($"case {LiteralFlag(variant.Id, data)}:");
-                        if (variant.TypeData.TypeKind is VariantTypeKind.Reference)
-                            writer.WriteLine($"    return {ExprVariantToT(variant, "object")};");
-                        else
-                            writer.WriteLine($"    return {ExprVariantToT(variant, variant.TypeData.FullyQName)};");
-                    }
-                }
-                writer.WriteLine("return null;");
-            }
-        }
-    }
-
     // emit: Shared interfaces
 
     private void EmitSharedInterfaceImplementations(IndentedTextWriter writer, ITypeUnionEmitter emitter, TypeUnionData data, Env env)
@@ -751,7 +710,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine("get");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, false, value => $"{returnRef}(({intf.TypeFQName})({value})).{member.Name}");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, false, value => $"{returnRef}({value}).{member.Name}");
                                 }
                             }
                             if (member.HasSetOrRemoveAccessor)
@@ -759,7 +718,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine(member.IsInitAccessor ? "init" : "set");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, true, value => $"(({intf.TypeFQName})({value})).{member.Name} = value;");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, true, value => $"({value}).{member.Name} = value;");
                                 }
                             }
                         }
@@ -773,7 +732,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine("get");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, false, value => $"{returnRef}(({intf.TypeFQName})({value})).{member.Name}[{arguments}];");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, false, value => $"{returnRef}({value}).{member.Name}[{arguments}];");
                                 }
                             }
                             if (member.HasSetOrRemoveAccessor)
@@ -781,7 +740,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine(member.IsInitAccessor ? "init" : "set");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, true, value => $"(({intf.TypeFQName})({value})).{member.Name}[{arguments}] = value;");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, true, value => $"({value}).{member.Name}[{arguments}] = value;");
                                 }
                             }
                         }
@@ -795,7 +754,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine("add");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, true, value => $"(({intf.TypeFQName})({value})).{member.Name} += value;");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, true, value => $"({value}).{member.Name} += value;");
                                 }
                             }
                             if (member.HasSetOrRemoveAccessor)
@@ -803,7 +762,7 @@ partial class TypeUnionGenerator
                                 writer.WriteLine("remove");
                                 using (writer.EnterBracketIndentScope('{'))
                                 {
-                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, true, value => $"(({intf.TypeFQName})({value})).{member.Name} -= value;");
+                                    emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, true, value => $"({value}).{member.Name} -= value;");
                                 }
                             }
                         }
@@ -813,7 +772,7 @@ partial class TypeUnionGenerator
                         writer.WriteLine($"{@static}{returnTypeRef}{member.ReturnTypeFQName} {intf.TypeFQName}.{member.Name}{tp}({parameters})");
                         using (writer.EnterBracketIndentScope('{'))
                         {
-                            emitter.EmitSharedInterfaceDispatch(writer, env, data, member.ReturnsVoid, value => $"{returnRef}(({intf.TypeFQName})({value})).{member.Name}{tp}({arguments});");
+                            emitter.EmitSharedInterfaceDispatch(writer, env, data, intf.TypeFQName, member.ReturnsVoid, value => $"{returnRef}({value}).{member.Name}{tp}({arguments});");
                         }
                         break;
                 }
@@ -821,52 +780,6 @@ partial class TypeUnionGenerator
                 writer.WriteLine();
             }
         }
-    }
-
-    // expr
-
-    private string ExprVariantFieldAccess(VariantData variant, string @this = "this")
-    {
-        return variant.TypeData.TypeKind switch
-        {
-            VariantTypeKind.Pointer => $"{@this}.__um_unmanaged._ptr",
-            VariantTypeKind.FunctionPointer => $"{@this}.__um_unmanaged._ptr",
-            VariantTypeKind.Unmanaged => $"{@this}.__um_unmanaged._{variant.FieldId}",
-            VariantTypeKind.Reference => $"{@this}.__um_obj",
-            VariantTypeKind.Managed => $"{@this}.__um_managed{variant.FieldId}",
-            _ => throw new NotSupportedException($"TypeKind {variant.TypeData.TypeKind} is not supported."),
-        };
-    }
-
-    // The return expression can be ref-ed
-    private string ExprVariantRefToT(VariantData variant, string targetType = "T", string @this = "this")
-    {
-        var fieldFullyQualifiedTypeName = variant.TypeData.TypeKind switch
-        {
-            VariantTypeKind.Reference => "object",
-            { IsPointer: true } => "global::System.IntPtr",
-            _ => variant.TypeData.FullyQName,
-        };
-        if (fieldFullyQualifiedTypeName == targetType)
-            return ExprVariantFieldAccess(variant, @this);
-        return $"global::System.Runtime.CompilerServices.Unsafe.As<{fieldFullyQualifiedTypeName}, {targetType}>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef<{fieldFullyQualifiedTypeName}>(in {ExprVariantFieldAccess(variant, @this)}))";
-    }
-
-    // The return expression maybe cannot be ref-ed
-    private string ExprVariantToT(VariantData variant, string? targetType = null, string @this = "this")
-    {
-        if (!variant.TypeData.TypeKind.IsPointer)
-            return ExprVariantRefToT(variant, targetType ?? "T", @this);
-
-        if (targetType is null)
-        {
-            var chars = (stackalloc char[variant.TypeData.PointerLevel + 1]);
-            chars.Fill('*');
-            chars[0] = 'T';
-            targetType = chars.ToString();
-        }
-
-        return $"({targetType}){ExprVariantFieldAccess(variant, @this)}";
     }
 
     // doc
@@ -878,25 +791,5 @@ partial class TypeUnionGenerator
             /// Check if the union value is type {{(code ? $"<c>{type}</c>" : type)}}
             /// </summary>
             """;
-    }
-
-    static string DocCommentAsExactly(string type, bool code = true)
-    {
-        return $$"""
-            /// <summary>
-            /// Check if the union value is exactly type {{(code ? $"<c>{type}</c>" : type)}}, and return the value if it is.
-            /// </summary>
-            """;
-    }
-
-    private static string LiteralFlag(uint value, TypeUnionData data)
-    {
-        var suffix = data.Variants.Length switch
-        {
-            <= 255 => "",
-            <= 65535 => "",
-            _ => "u",
-        };
-        return $"{value}{suffix}";
     }
 }

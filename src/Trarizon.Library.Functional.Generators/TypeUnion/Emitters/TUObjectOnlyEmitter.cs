@@ -24,7 +24,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     {
         writer.WriteLine($"return this.{f_obj} is null;");
     }
-    
+
     public void EmitUnionValuePropertyBody(IndentedTextWriter writer, TypeUnionData data)
     {
         writer.WriteLine($"return this.{f_obj};");
@@ -84,7 +84,23 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
 
     public void EmitTryCreateMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data, string typeArg0, string arg0, string arg1)
     {
-        Debug.Assert(data.Variants.All(x => x.TypeData.TypeKind is VariantTypeKind.Reference or VariantTypeKind.Void));
+        Debug.Assert(data.Variants.All(x => x.TypeData.TypeKind is { IsReference: true } or VariantTypeKind.Void));
+
+        writer.WriteLine($"if (typeof({typeArg0}).IsValueType)");
+        using (writer.EnterBracketIndentScope('{'))
+        {
+            var valueTypeVariant = data.Variants.FirstOrDefault(x => x.TypeData.FullyQName is "global::System.ValueType" or "global::System.Enum" or "object");
+            if (valueTypeVariant is null)
+            {
+                writer.WriteLine($"{arg1} = default({data.TypeFullyQName});");
+                writer.WriteLine($"return false;");
+            }
+            else
+            {
+                writer.WriteLine($"{arg1} = new {data.TypeFullyQName}(({valueTypeVariant.TypeData.FullyQName})(object){arg0});");
+                writer.WriteLine($"return true;");
+            }
+        }
 
         writer.WriteMultipleLines($$"""
             if (typeof({{typeArg0}}).IsValueType)
@@ -154,16 +170,16 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     public void EmitDangerousGetPointerValueMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data)
     { }
 
-    public void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, bool returnsVoid, Func<string, string> exprReturn)
+    public void EmitSharedInterfaceDispatch(IndentedTextWriter writer, Env env, TypeUnionData data, string interfaceType, bool returnsVoid, Func<string, string> exprReturn)
     {
         if (returnsVoid)
         {
-            writer.WriteLine(exprReturn($"this.{f_obj}"));
+            writer.WriteLine(exprReturn($"({interfaceType})this.{f_obj}"));
             writer.WriteLine($"return;");
         }
         else
         {
-            writer.WriteLine($"return {exprReturn($"this.{f_obj}")};");
+            writer.WriteLine($"return {exprReturn($"({interfaceType})this.{f_obj}")};");
         }
     }
 
