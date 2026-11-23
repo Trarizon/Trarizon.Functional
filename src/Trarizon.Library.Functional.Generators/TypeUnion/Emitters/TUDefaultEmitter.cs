@@ -79,6 +79,16 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
 
     public void EmitConstructorBody(IndentedTextWriter writer, TypeUnionData data, VariantData variant, string arg0)
     {
+        if (variant.TypeData.TypeKind.IsReference)
+        {
+            writer.WriteMultipleLines($$"""
+                if ({{arg0}} is null)
+                {
+                    this = default({{data.TypeFullyQName}});
+                    return;
+                }
+                """);
+        }
         writer.WriteLine($"this.{f_flag} = {variant.Id};");
 
         if (variant.TypeData.TypeKind is VariantTypeKind.Void)
@@ -123,6 +133,13 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
 
     public void EmitExplicitCastMethodBody(IndentedTextWriter writer, TypeUnionData data, VariantData variant, string arg0)
     {
+        if (variant.TypeData.TypeKind.IsReference)
+        {
+            writer.WriteMultipleLines($$"""
+                if ({{arg0}}.{{f_flag}} == 0)
+                    return null;
+                """);
+        }
         writer.WriteMultipleLines($$"""
             if ({{arg0}}.{{f_flag}} != {{variant.Id}})
                 global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to {{variant.TypeData.FullName}}");

@@ -157,7 +157,7 @@ partial struct MyUnion
 {
 }
 
-[TypeUnion(typeof(string), typeof(List<char>), typeof(ValueType),
+[TypeUnion(typeof(string), typeof(List<char>), //typeof(ValueType),
     ShareInterfaces = UnionShareInterfaceOption.Explicit,
     LanguageUnionSupport = true)]
 partial struct MyObjectUnion
@@ -169,7 +169,6 @@ partial struct MyObjectUnion
     ShareInterfaces = UnionShareInterfaceOption.Explicit)]
 partial struct MyUnmanagedUnion
 {
-
 }
 
 // [TypeUnion(typeof(T))]

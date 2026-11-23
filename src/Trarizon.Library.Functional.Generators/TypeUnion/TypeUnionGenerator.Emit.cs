@@ -166,7 +166,7 @@ partial class TypeUnionGenerator
             else
             {
                 var @unsafe = variant.TypeData.TypeKind.IsPointer ? "unsafe " : "";
-                writer.WriteLine($"public {@unsafe}{data.TypeName}({variant.TypeData.FullyQName} value)");
+                writer.WriteLine($"public {@unsafe}{data.TypeName}({variant.TypeData.FullyQNameNullableReference} value)");
             }
             using (writer.EnterBracketIndentScope('{'))
             {
@@ -219,7 +219,7 @@ partial class TypeUnionGenerator
         {
             var @unsafe = variant.TypeData.TypeKind.IsPointer ? "unsafe " : "";
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
-            writer.WriteLine($"public static {@unsafe}implicit operator {data.TypeFullyQName}({variant.TypeData.FullyQName} value) => new {data.TypeFullyQName}(value);");
+            writer.WriteLine($"public static {@unsafe}implicit operator {data.TypeFullyQName}({variant.TypeData.FullyQNameNullableReference} value) => new {data.TypeFullyQName}(value);");
         }
     }
 
@@ -229,7 +229,7 @@ partial class TypeUnionGenerator
         {
             var @unsafe = variant.TypeData.TypeKind.IsPointer ? "unsafe " : "";
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
-            writer.WriteLine($"public static {@unsafe}explicit operator {variant.TypeData.FullyQName}({data.TypeFullyQName} value)");
+            writer.WriteLine($"public static {@unsafe}explicit operator {variant.TypeData.FullyQNameNullableReference}({data.TypeFullyQName} value)");
             using (writer.EnterBracketIndentScope('{'))
             {
                 emitter.EmitExplicitCastMethodBody(writer, data, variant, "value");
@@ -277,6 +277,7 @@ partial class TypeUnionGenerator
 
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
+        writer.WriteLine(Utils.AggressiveInliningAttributeList);
         writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){@allows}");
         using (writer.EnterBracketIndentScope('{'))
         {
@@ -409,6 +410,7 @@ partial class TypeUnionGenerator
 
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
+        writer.WriteLine(Utils.AggressiveInliningAttributeList);
         writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>({maybeNullWhen}out T value){@allows}");
         using (writer.EnterBracketIndentScope('{'))
         {

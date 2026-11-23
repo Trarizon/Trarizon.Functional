@@ -12,7 +12,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
 
     public void EmitFields(IndentedTextWriter writer, TypeUnionData data)
     {
-        writer.WriteLine($"private readonly object {f_obj};");
+        writer.WriteLine($"private readonly object? {f_obj};");
     }
 
     public void EmitConstructorBody(IndentedTextWriter writer, TypeUnionData data, VariantData variant, string arg0)
@@ -39,7 +39,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
                     global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
                 """);
         }
-        writer.WriteLine($"return ({variant.TypeData.FullyQName}){arg0}.{f_obj};");
+        writer.WriteLine($"return ({variant.TypeData.FullyQNameNullableReference}){arg0}.{f_obj};");
     }
 
     public void EmitIsMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data, string typeArg0)
@@ -85,22 +85,6 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     public void EmitTryCreateMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data, string typeArg0, string arg0, string arg1)
     {
         Debug.Assert(data.Variants.All(x => x.TypeData.TypeKind is { IsReference: true } or VariantTypeKind.Void));
-
-        writer.WriteLine($"if (typeof({typeArg0}).IsValueType)");
-        using (writer.EnterBracketIndentScope('{'))
-        {
-            var valueTypeVariant = data.Variants.FirstOrDefault(x => x.TypeData.FullyQName is "global::System.ValueType" or "global::System.Enum" or "object");
-            if (valueTypeVariant is null)
-            {
-                writer.WriteLine($"{arg1} = default({data.TypeFullyQName});");
-                writer.WriteLine($"return false;");
-            }
-            else
-            {
-                writer.WriteLine($"{arg1} = new {data.TypeFullyQName}(({valueTypeVariant.TypeData.FullyQName})(object){arg0});");
-                writer.WriteLine($"return true;");
-            }
-        }
 
         writer.WriteMultipleLines($$"""
             if (typeof({{typeArg0}}).IsValueType)
@@ -174,12 +158,12 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     {
         if (returnsVoid)
         {
-            writer.WriteLine(exprReturn($"({interfaceType})this.{f_obj}"));
+            writer.WriteLine(exprReturn($"({interfaceType})this.{f_obj}!"));
             writer.WriteLine($"return;");
         }
         else
         {
-            writer.WriteLine($"return {exprReturn($"({interfaceType})this.{f_obj}")};");
+            writer.WriteLine($"return {exprReturn($"({interfaceType})this.{f_obj}!")};");
         }
     }
 

@@ -46,6 +46,7 @@ record struct VariantTypeData(
     EquatableBox<VariantTypeData>? SubtypeDataBox
 )
 {
+    public string FullyQNameNullableReference => TypeKind.IsReference ? $"{FullyQName}?" : FullyQName;
     public VariantTypeData? SubtypeData => SubtypeDataBox?.Value;
 
     public bool IsObjectDerived => !IsRefLikeType && TypeKind is VariantTypeKind.Managed or VariantTypeKind.Reference or VariantTypeKind.Unmanaged;
