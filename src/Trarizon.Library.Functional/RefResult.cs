@@ -204,9 +204,8 @@ public readonly ref partial struct RefResult<T, TError>
 
 #pragma warning restore CS0809
 
-    RefResult<T, TError> IResultFactory<RefResult<T, TError>, T, TError>.Success(T value) => new(value);
-    RefResult<T, TError> IResultFactory<RefResult<T, TError>, T, TError>.Failure(TError error) => new(error);
-    bool IOptional<T>.HasValue => _success;
+    static RefResult<T, TError> IResultFactory<RefResult<T, TError>, T, TError>.Success(T value) => new(value);
+    static RefResult<T, TError> IResultFactory<RefResult<T, TError>, T, TError>.Failure(TError error) => new(error);
 }
 
 partial struct Result<T, TError>

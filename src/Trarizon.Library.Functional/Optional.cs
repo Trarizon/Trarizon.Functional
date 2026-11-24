@@ -36,10 +36,8 @@ public static class Optional
 }
 
 public readonly partial struct Optional<T>
-    : ITaggedUnion, IEquatable<Optional<T>>, IOptional<T>
-#if NET7_0_OR_GREATER
+    : ITaggedUnion, IEquatable<Optional<T>>
     , IOptional<T, Optional<T>>
-#endif
 {
     internal readonly bool _hasValue;
     internal readonly T? _value;
@@ -104,17 +102,15 @@ public readonly partial struct Optional<T>
         if (HasValue)
         {
             string? str;
-#if MONAD
             if (_value is ITaggedUnion monad)
                 str = monad.ToString(true);
             else
-#endif
-            str = _value.ToString();
-            return str is null ? "Optional Value" : $"Value({str})";
+                str = _value.ToString();
+            return str is null ? "Value()" : $"Value({str})";
         }
         else
         {
-            return "Optional None";
+            return "None";
         }
     }
 
@@ -132,8 +128,13 @@ public readonly partial struct Optional<T>
     public override bool Equals([NotNullWhen(true)] object? obj) => obj is Optional<T> other && this == other;
     public override int GetHashCode() => HasValue ? _value.GetHashCode() : 0;
 
+#if NET7_0_OR_GREATER
+    static Optional<T> IOptionalFactory<Optional<T>, T>.Some(T value) => new(value);
+    static Optional<T> IOptionalFactory<Optional<T>, T>.None() => default;
+#else
     Optional<T> IOptionalFactory<Optional<T>, T>.Some(T value) => new(value);
     Optional<T> IOptionalFactory<Optional<T>, T>.None() => default;
+#endif
 }
 
 public sealed class OptionalNoValueException : InvalidOperationException

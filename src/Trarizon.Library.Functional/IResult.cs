@@ -1,37 +1,29 @@
 namespace Trarizon.Library.Functional;
 
-public interface IResultErrorVariant<TError>
-#if NET9_0_OR_GREATER
-    where TError : allows ref struct
-#endif
-{
-    bool IsFailure { get; }
-    TError Error { get; }
-}
-
-public interface IResult<T, TError> : IOptional<T>, IResultErrorVariant<TError>
+public interface IResult<out T, out TError>
 #if NET9_0_OR_GREATER
     where T : allows ref struct
     where TError : allows ref struct
 #endif
 {
     bool IsSuccess { get; }
-    bool IResultErrorVariant<TError>.IsFailure => !IsSuccess;
-    bool IOptional<T>.HasValue => IsSuccess;
+    T Value { get; }
+    bool IsFailure { get; }
+    TError Error { get; }
 }
 
 
 #if NET7_0_OR_GREATER
 
-internal interface IResultFactory<TResult, T, TError>
+internal interface IResultFactory<TResult, in T, in TError>
 #if NET9_0_OR_GREATER
     where TResult : allows ref struct
     where T : allows ref struct
     where TError : allows ref struct
 #endif
 {
-    TResult Success(T value);
-    TResult Failure(TError error);
+    static abstract TResult Success(T value);
+    static abstract TResult Failure(TError error);
 }
 
 internal interface IResult<T, TError, TSelf> : IResult<T, TError>, IResultFactory<TSelf, T, TError>
@@ -40,6 +32,18 @@ internal interface IResult<T, TError, TSelf> : IResult<T, TError>, IResultFactor
     where TError : allows ref struct
     where TSelf : allows ref struct
 #endif
+{ }
+
+#else
+
+internal interface IResultFactory<TResult, in T, in TError>
+{
+    TResult Success(T value);
+    TResult Failure(TError error);
+}
+
+internal interface IResult<T, TError, TSelf> : IResult<T, TError>, IResultFactory<TSelf, T, TError>
+    where TSelf : struct, IResult<T, TError, TSelf>
 { }
 
 #endif

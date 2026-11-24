@@ -45,7 +45,7 @@ public static partial class Result
         => ref result._error;
 
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public readonly partial struct SuccessBuilder<T> : IOptional<T>
+    public readonly partial struct SuccessBuilder<T>
     {
         internal readonly T _value;
         internal SuccessBuilder(T value) => _value = value;
@@ -56,12 +56,10 @@ public static partial class Result
         public T Value => _value;
         public string ToString(bool includeVariantInfo) => Build<object>().ToString(includeVariantInfo);
         public override string ToString() => Build<object>().ToString();
-
-        bool IOptional<T>.HasValue => true;
     }
 
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public readonly partial struct FailureBuilder<TError> : IResultErrorVariant<TError>
+    public readonly partial struct FailureBuilder<TError>
     {
         internal readonly TError _error;
         internal FailureBuilder(TError error) => _error = error;
@@ -79,10 +77,8 @@ public static partial class Result
 /// Monad Result
 /// </summary>
 public readonly partial struct Result<T, TError>
-    : ITaggedUnion, IResult<T, TError>
-#if NET7_0_OR_GREATER
+    : ITaggedUnion, IEquatable<Result<T, TError>>
     , IResult<T, TError, Result<T, TError>>
-#endif
 {
     private readonly bool _success;
     internal readonly T? _value;
@@ -202,7 +198,7 @@ public readonly partial struct Result<T, TError>
                 str = monad.ToString(true);
             else
                 str = _value.ToString();
-            return str is null ? "Result Success" : $"Success({str})";
+            return str is null ? "Success()" : $"Success({str})";
         }
         else
         {
@@ -211,7 +207,7 @@ public readonly partial struct Result<T, TError>
                 str = monad.ToString(true);
             else
                 str = _error.ToString();
-            return str is null ? "Result Error" : $"Error({str})";
+            return str is null ? "Error()" : $"Error({str})";
         }
     }
 
@@ -229,8 +225,13 @@ public readonly partial struct Result<T, TError>
     public override bool Equals(object? obj) => obj is Result<T, TError> other && this == other;
     public override int GetHashCode() => IsSuccess ? _value.GetHashCode() : _error.GetHashCode();
 
+#if NET7_0_OR_GREATER
+    static Result<T, TError> IResultFactory<Result<T, TError>, T, TError>.Success(T value) => new(value);
+    static Result<T, TError> IResultFactory<Result<T, TError>, T, TError>.Failure(TError error) => new(error);
+#else
     Result<T, TError> IResultFactory<Result<T, TError>, T, TError>.Success(T value) => new(value);
     Result<T, TError> IResultFactory<Result<T, TError>, T, TError>.Failure(TError error) => new(error);
+#endif
 }
 
 public sealed partial class ResultException : InvalidOperationException

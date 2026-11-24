@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using Trarizon.Library.Functional.Unions;
 
 namespace Trarizon.Library.Functional;
 
@@ -87,8 +86,8 @@ public readonly ref partial struct RefOptional<T>
 
 #pragma warning restore CS0809
 
-    RefOptional<T> IOptionalFactory<RefOptional<T>, T>.Some(T value) => new(value);
-    RefOptional<T> IOptionalFactory<RefOptional<T>, T>.None() => default;
+    static RefOptional<T> IOptionalFactory<RefOptional<T>, T>.Some(T value) => new(value);
+    static RefOptional<T> IOptionalFactory<RefOptional<T>, T>.None() => default;
 }
 
 partial struct Optional<T>

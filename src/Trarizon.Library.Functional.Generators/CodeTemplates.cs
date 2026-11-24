@@ -12,8 +12,8 @@ internal static class CodeTemplates
         => $"global::System.Runtime.CompilerServices.Unsafe.As<{targetType}>({arg0})";
 
     public static string ThrowNRE()
-        => "global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowNullReferenceException()";
+        => "global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowNullReferenceException()";
 
     public static string ThrowUUCE()
-        => "global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowUnknownUnionCaseException()";
+        => "global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowUnknownUnionCaseException()";
 }

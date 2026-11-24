@@ -8,7 +8,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Trarizon.Library.Functional;
-using Trarizon.Library.Functional.CompilerServices;
+using Trarizon.Library.Functional.GeneratorServices;
 using Trarizon.Library.Functional.Unions;
 
 BenchmarkRunner.Run<Trarizon.Run.Benchmarks.InterfaceCallBenchmarks>();

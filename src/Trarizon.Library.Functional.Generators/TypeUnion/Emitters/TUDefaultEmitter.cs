@@ -142,7 +142,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         }
         writer.WriteMultipleLines($$"""
             if ({{arg0}}.{{f_flag}} != {{variant.Id}})
-                global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to {{variant.TypeData.FullName}}");
+                global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to {{variant.TypeData.FullName}}");
             return {{ExprVariantToT(variant, variant.TypeData.FullName, arg0)}};
             """);
     }

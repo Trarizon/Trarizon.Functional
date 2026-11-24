@@ -30,7 +30,7 @@ internal sealed class GeneratorUseAnalyzer : DiagnosticAnalyzer
             var compilation = context.Compilation;
 
             if (!compilation.TryGetTypeByMetadataName(
-                "Trarizon.Library.Functional.CompilerServices.GeneratorUseOnlyAttribute",
+                "Trarizon.Library.Functional.GeneratorServices.GeneratorUseOnlyAttribute",
                 out var generatorUseOnlyAttr))
                 return;
 

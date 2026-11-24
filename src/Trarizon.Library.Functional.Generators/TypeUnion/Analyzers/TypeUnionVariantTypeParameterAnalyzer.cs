@@ -31,7 +31,7 @@ internal sealed class TypeUnionVariantTypeParameterAnalyzer : DiagnosticAnalyzer
             var compilation = context.Compilation;
 
             if (!compilation.TryGetTypeByMetadataName(
-                "Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute",
+                "Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute",
                 out var variantTypeParamAttr))
                 return;
             if (!compilation.TryGetTypeByMetadataName(

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Trarizon.Library.Functional.CompilerServices;
+namespace Trarizon.Library.Functional.GeneratorServices;
 
 public static class GeneratorHelpers
 {

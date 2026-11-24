@@ -1,4 +1,4 @@
-namespace Trarizon.Library.Functional.CompilerServices;
+namespace Trarizon.Library.Functional.GeneratorServices;
 
 /// <summary>
 /// Marked on a type that is only for internal use by generators.

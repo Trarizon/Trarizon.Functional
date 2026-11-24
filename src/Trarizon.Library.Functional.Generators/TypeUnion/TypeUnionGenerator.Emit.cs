@@ -161,7 +161,7 @@ partial class TypeUnionGenerator
             if (variant.TypeData.TypeKind is VariantTypeKind.Void)
             {
                 hasVoid = true;
-                writer.WriteLine($"private {data.TypeName}(global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.VoidSentinel value)");
+                writer.WriteLine($"private {data.TypeName}(global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.VoidSentinel value)");
             }
             else
             {
@@ -179,7 +179,7 @@ partial class TypeUnionGenerator
             writer.WriteLine();
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteMultipleLines($$"""
-                public static {{data.TypeFullyQName}} Void { get { return new {{data.TypeFullyQName}}(global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.VoidSentinel.Value); } }
+                public static {{data.TypeFullyQName}} Void { get { return new {{data.TypeFullyQName}}(global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.VoidSentinel.Value); } }
                 """);
         }
     }
@@ -243,10 +243,10 @@ partial class TypeUnionGenerator
         writer.WriteMultipleLines($$"""
             {{Utils.GeneratedCodeAttributeList}}
             [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-            public readonly T Cast<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){{@allows}}
+            public readonly T Cast<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){{@allows}}
             {
                 if (!this.Is<T>(out var value))
-                    global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
+                    global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
                 return value;
             }
             """);
@@ -261,7 +261,7 @@ partial class TypeUnionGenerator
             /// <inheritdoc />
             {{Utils.GeneratedCodeAttributeList}}
             [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-            public readonly T? As<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){{@allows}}
+            public readonly T? As<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){{@allows}}
             {
                 this.Is<T>(out var value);
                 return value;
@@ -278,7 +278,7 @@ partial class TypeUnionGenerator
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
         writer.WriteLine(Utils.AggressiveInliningAttributeList);
-        writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){@allows}");
+        writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){@allows}");
         using (writer.EnterBracketIndentScope('{'))
         {
             emitter.EmitIsMethodBody(writer, env, data, "T");
@@ -411,7 +411,7 @@ partial class TypeUnionGenerator
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
         writer.WriteLine(Utils.AggressiveInliningAttributeList);
-        writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>({maybeNullWhen}out T value){@allows}");
+        writer.WriteLine($"public readonly bool Is<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>({maybeNullWhen}out T value){@allows}");
         using (writer.EnterBracketIndentScope('{'))
         {
             emitter.EmitIsOutMethodBody(writer, env, data, "T", "value");
@@ -524,7 +524,7 @@ partial class TypeUnionGenerator
 
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
-        writer.WriteLine($"public static bool TryCreate<[global::Trarizon.Library.Functional.CompilerServices.GeneratedTypeUnionVariantTypeParameterAttribute(false)] T>(T value, out {data.TypeFullyQName} result){TAllowsRefStruct}");
+        writer.WriteLine($"public static bool TryCreate<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(false)] T>(T value, out {data.TypeFullyQName} result){TAllowsRefStruct}");
         using (writer.EnterBracketIndentScope('{'))
         {
             emitter.EmitTryCreateMethodBody(writer, env, data, "T", "value", "result");

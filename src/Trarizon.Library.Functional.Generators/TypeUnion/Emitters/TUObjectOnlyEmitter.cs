@@ -36,7 +36,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
         {
             writer.WriteMultipleLines($$"""
                 if (this.IsVoid)
-                    global::Trarizon.Library.Functional.CompilerServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
+                    global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
                 """);
         }
         writer.WriteLine($"return ({variant.TypeData.FullyQNameNullableReference}){arg0}.{f_obj};");
