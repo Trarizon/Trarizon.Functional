@@ -15,6 +15,7 @@ internal static class Polyfills
 
     extension(ValueTask)
     {
+        public static ValueTask CompletedTask => default;
         public static ValueTask<T> FromResult<T>(T value) => new(value);
     }
 

@@ -11,7 +11,12 @@ using Trarizon.Library.Functional;
 using Trarizon.Library.Functional.GeneratorServices;
 using Trarizon.Library.Functional.Unions;
 
-BenchmarkRunner.Run<Trarizon.Run.Benchmarks.InterfaceCallBenchmarks>();
+// BenchmarkRunner.Run<Trarizon.Run.Benchmarks.InterfaceCallBenchmarks>();
+
+Optional<Task> opt=default;
+
+await opt;
+
 return;
 
 Console.WriteLine("Hello, World!");

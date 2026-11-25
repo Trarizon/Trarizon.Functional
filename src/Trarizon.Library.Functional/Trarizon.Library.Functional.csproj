@@ -10,7 +10,7 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
-        <DefineConstants>$(DefineConstants);EXT_VALUE_TASK</DefineConstants>
+        <DefineConstants>$(DefineConstants);EXT_VALUE_TASK;EXT_ASYNC_DISPOSABLE</DefineConstants>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0' and '$(TargetFramework)' != 'netstandard2.1' and '$(TargetFramework)' != 'net8.0'">

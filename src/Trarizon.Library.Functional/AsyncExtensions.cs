@@ -1,5 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
-using Trarizon.Library.Functional.Internals;
 
 namespace Trarizon.Library.Functional;
 
@@ -57,55 +56,21 @@ public static class AsyncExtensions
 
 #endif
 
-    public static OptionalTaskAwaiter GetAwaiter(this Optional<Task> self)
-        => self.HasValue ? new(self.Value.GetAwaiter()) : default;
+    public static TaskAwaiter GetAwaiter(this Optional<Task> self)
+        => self.GetValueOrDefault(Task.CompletedTask).GetAwaiter();
 
     public static OptionalTaskAwaiter<T> GetAwaiter<T>(this Optional<Task<T>> self)
         => self.HasValue ? new(self.Value.GetAwaiter()) : default;
 
 #if EXT_VALUE_TASK
 
-    public static OptionalValueTaskAwaiter GetAwaiter(this Optional<ValueTask> self)
-        => self.HasValue ? new(self.Value.GetAwaiter()) : default;
+    public static ValueTaskAwaiter GetAwaiter(this Optional<ValueTask> self)
+        => self.GetValueOrDefault(ValueTask.CompletedTask).GetAwaiter();
 
     public static OptionalValueTaskAwaiter<T> GetAwaiter<T>(this Optional<ValueTask<T>> self)
         => self.HasValue ? new(self.Value.GetAwaiter()) : default;
 
 #endif
-
-    public readonly struct OptionalTaskAwaiter : ICriticalNotifyCompletion
-    {
-        private readonly Optional<TaskAwaiter> _awaiter;
-
-        internal OptionalTaskAwaiter(TaskAwaiter taskAwaiter)
-        {
-            _awaiter = taskAwaiter;
-        }
-
-        public bool IsCompleted => !_awaiter.HasValue || _awaiter.Value.IsCompleted;
-
-        public void GetResult()
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.GetResult();
-        }
-
-        public void OnCompleted(Action continuation)
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.OnCompleted(continuation);
-            else
-                continuation();
-        }
-
-        public void UnsafeOnCompleted(Action continuation)
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.UnsafeOnCompleted(continuation);
-            else
-                continuation();
-        }
-    }
 
     public readonly struct OptionalTaskAwaiter<T> : ICriticalNotifyCompletion
     {
@@ -138,40 +103,6 @@ public static class AsyncExtensions
     }
 
 #if EXT_VALUE_TASK
-
-    public readonly struct OptionalValueTaskAwaiter : ICriticalNotifyCompletion
-    {
-        private readonly Optional<ValueTaskAwaiter> _awaiter;
-
-        internal OptionalValueTaskAwaiter(ValueTaskAwaiter taskAwaiter)
-        {
-            _awaiter = taskAwaiter;
-        }
-
-        public bool IsCompleted => !_awaiter.HasValue || _awaiter.Value.IsCompleted;
-
-        public void GetResult()
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.GetResult();
-        }
-
-        public void OnCompleted(Action continuation)
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.OnCompleted(continuation);
-            else
-                continuation();
-        }
-
-        public void UnsafeOnCompleted(Action continuation)
-        {
-            if (_awaiter.HasValue)
-                _awaiter.Value.UnsafeOnCompleted(continuation);
-            else
-                continuation();
-        }
-    }
 
     public readonly struct OptionalValueTaskAwaiter<T> : ICriticalNotifyCompletion
     {
