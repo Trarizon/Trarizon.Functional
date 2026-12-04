@@ -81,7 +81,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
     {
         if (variant.TypeData.TypeKind.IsReference)
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if ({{arg0}} is null)
                 {
                     this = default({{data.TypeFullyQName}});
@@ -135,12 +135,12 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
     {
         if (variant.TypeData.TypeKind.IsReference)
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if ({{arg0}}.{{f_flag}} == 0)
                     return null;
                 """);
         }
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             if ({{arg0}}.{{f_flag}} != {{variant.Id}})
                 global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to {{variant.TypeData.FullName}}");
             return {{ExprVariantToT(variant, variant.TypeData.FullName, arg0)}};
@@ -227,7 +227,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
 
     public void EmitIsExactlyOutMethodBody(IndentedTextWriter writer, Env env, TypeUnionData data, VariantData variant, string arg0)
     {
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             if (this.{{f_flag}} == {{variant.Id}})
             {
                 {{arg0}} = {{ExprVariantToT(variant, variant.TypeData.FullyQName)}};
@@ -248,7 +248,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
                 writer.WriteLine($"if (typeof({typeArg0}{stars}) == typeof({variant.TypeData.FullyQName}))");
                 using (writer.EnterBracketIndentScope('{'))
                 {
-                    writer.WriteMultipleLines($$"""
+                    writer.WriteMultiLines($$"""
                         if (this.{{f_flag}} == {{variant.Id}})
                         {
                             {{arg0}} = {{ExprVariantToT(variant, $"{typeArg0}{stars}")}};
@@ -268,7 +268,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
     {
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind.IsGenericable))
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if (typeof({{typeArg0}}) == typeof({{variant.TypeData.FullyQName}}))
                 {
                     {{arg1}} = new {{data.TypeFullyQName}}(global::System.Runtime.CompilerServices.Unsafe.As<{{typeArg0}}, {{variant.TypeData.FullyQName}}>(ref {{arg0}}));
@@ -285,7 +285,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         bool requiresEqHelper = false;
         var allowsRefStruct = env.AllowsRefStruct ? ", allows ref struct" : "";
 
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             if (this.{{f_flag}} != other.{{f_flag}})
                 return false;
             """);
@@ -316,7 +316,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         if (requiresEqHelper)
         {
             writer.WriteLine();
-            writer.WriteMultipleLines($"""
+            writer.WriteMultiLines($"""
                 static bool __lm_IEquatable_Equals<__TEq>(__TEq left, __TEq right) where __TEq : IEquatable<__TEq>{allowsRefStruct}
                     => left.Equals(right);
                 """);
@@ -364,7 +364,7 @@ internal sealed class TUDefaultEmitter : ITypeUnionEmitter
         {
             if (env.AllowsRefStruct || !item.TypeData.IsRefLikeType)
             {
-                writer.WriteMultipleLines($$"""
+                writer.WriteMultiLines($$"""
                     if (typeof(T) == typeof({{item.TypeData.FullyQName}}))
                         return ref {{ExprVariantRefToT(item)}};
                     """);

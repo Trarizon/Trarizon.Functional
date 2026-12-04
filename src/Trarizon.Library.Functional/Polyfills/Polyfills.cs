@@ -1,4 +1,7 @@
-﻿namespace Trarizon.Library.Functional;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Runtime.ExceptionServices;
+
+namespace Trarizon.Library.Functional;
 
 internal static class Polyfills
 {
@@ -7,6 +10,14 @@ internal static class Polyfills
     extension<T>(Task<T> task)
     {
         public bool IsCompletedSuccessfully => task.Status == TaskStatus.RanToCompletion;
+    }
+
+    extension(ExceptionDispatchInfo)
+    {
+#pragma warning disable CS8763 // A method marked [DoesNotReturn] should not return.
+        [DoesNotReturn]
+        public static void Throw(Exception exception) => ExceptionDispatchInfo.Capture(exception).Throw();
+#pragma warning restore CS8763 // A method marked [DoesNotReturn] should not return.
     }
 
 #endif

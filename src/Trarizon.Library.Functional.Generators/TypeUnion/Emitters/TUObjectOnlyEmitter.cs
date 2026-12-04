@@ -34,7 +34,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     {
         if (data.Variants.Any(x => x.TypeData.TypeKind is VariantTypeKind.Void))
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if (this.IsVoid)
                     global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.ThrowInvalidCastException($"Unable to cast {{data.TypeFullName}} to typeof(T).Name");
                 """);
@@ -65,7 +65,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
         {
             notVoidAnd = "!this.IsVoid && ";
         }
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             if ({{notVoidAnd}}this.{{f_obj}} is {{typeArg0}} __var_{{typeArg0}}_{{arg0}})
             {
                 {{arg0}} = __var_{{typeArg0}}_{{arg0}};
@@ -86,7 +86,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
     {
         Debug.Assert(data.Variants.All(x => x.TypeData.TypeKind is { IsReference: true } or VariantTypeKind.Void));
 
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             if (typeof({{typeArg0}}).IsValueType)
             {
                 {{arg1}} = default({{data.TypeFullyQName}});
@@ -96,7 +96,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
 
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind is not VariantTypeKind.Void))
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if (typeof({{typeArg0}}) == typeof({{variant.TypeData.FullyQName}}))
                 {
                     {{arg1}} = new {{data.TypeFullyQName}}({{CodeTemplates.UnsafeAs("T", variant.TypeData.FullyQName, arg0)}});
@@ -109,7 +109,7 @@ internal sealed class TUObjectOnlyEmitter : ITypeUnionEmitter
 
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind is not VariantTypeKind.Void))
         {
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 if (__var_obj is {{variant.TypeData.FullyQName}} __var_t_{{variant.Id}}_{{typeArg0}}_{{arg0}}_{{arg1}})
                 {
                     {{arg1}} = new {{data.TypeFullyQName}}(__var_t_{{variant.Id}}_{{typeArg0}}_{{arg0}}_{{arg1}});

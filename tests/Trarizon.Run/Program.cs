@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Trarizon.Library.Functional;
 using Trarizon.Library.Functional.GeneratorServices;
@@ -13,9 +14,9 @@ using Trarizon.Library.Functional.Unions;
 
 // BenchmarkRunner.Run<Trarizon.Run.Benchmarks.InterfaceCallBenchmarks>();
 
-Optional<Task> opt=default;
+MyUnion union = 114514;
 
-await opt;
+System.Console.WriteLine(union.Ptr);
 
 return;
 
@@ -108,12 +109,10 @@ namespace N
 {
     partial class O
     {
-        [TypeUnion(typeof(int), typeof(string), typeof(D))]
-        [Union]
+        [TypeUnion(typeof(int), typeof(string), typeof(D),
+            LanguageUnionSupport = true)]
         public partial struct U
         {
-            [Obsolete("Use As<object>() instead", true)]
-            public object? Value => this.As<object>();
         }
 
         [TypeUnion(typeof(IDo), typeof(EnumChar),
@@ -160,6 +159,7 @@ namespace N
     LanguageUnionSupport = true)]
 partial struct MyUnion
 {
+    public IntPtr Ptr => this.__um_unmanaged._ptr;
 }
 
 [TypeUnion(typeof(string), typeof(List<char>), //typeof(ValueType),

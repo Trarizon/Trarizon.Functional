@@ -31,17 +31,17 @@ public sealed partial class TypeUnionGenerator : IIncrementalGenerator
 
         var apis = context.CompilationProvider.Select((compilation, ct) =>
         {
-            bool maybeNull = compilation.TryGetTypeByMetadataName("System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute", out _);
-            bool unscopedRef = compilation.TryGetTypeByMetadataName("System.Diagnostics.CodeAnalysis.UnscopedRefAttribute", out _);
-            bool unionAttr = compilation.TryGetTypeByMetadataName("System.Runtime.CompilerServices.UnionAttribute", out _);
-            bool iunion = false; // compilation.TryGetTypeByMetadataName("System.Runtime.CompilerServices.IUnion", out _);
-            return (maybeNull, unscopedRef, unionAttr, iunion);
+            return new EnvApis(
+                MaybeNullAttr: compilation.TryGetTypeByMetadataName("System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute", out _),
+                UnscopedRefAttr: compilation.TryGetTypeByMetadataName("System.Diagnostics.CodeAnalysis.UnscopedRefAttribute", out _),
+                UnionAttr: compilation.TryGetTypeByMetadataName("System.Runtime.CompilerServices.UnionAttribute", out _)
+            );
         });
 
         var env = aco.Combine(po).Combine(apis).Select(static (x, ct) =>
         {
-            var ((tf, lv), (maybeNull, unscopedRef, unionAttr, iunion)) = x;
-            return new Env(maybeNull, unscopedRef, unionAttr, iunion, tf, lv);
+            var ((tf, lv), apis) = x;
+            return new Env(apis, tf, lv);
         });
 
         var source = context.SyntaxProvider.ForAttributeWithMetadataName(

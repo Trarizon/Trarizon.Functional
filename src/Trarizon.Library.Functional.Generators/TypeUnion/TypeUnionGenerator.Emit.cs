@@ -21,12 +21,12 @@ partial class TypeUnionGenerator
         writer.WriteLine("// enabled features:");
         if (env.AllowsRefStruct)
             writer.WriteLine("// allows ref struct constraint");
-        if (env.UnscopedRef)
+        if (env.Apis.UnscopedRefAttr)
             writer.WriteLine("// UnscopedRefAttribute");
         if (data.Options.GenerateDangerousMembers)
             writer.WriteLine("// GenerateDangerousMembers");
 
-        bool supportUnion = env.UnionAttribute && data.Options.LanguageUnionSupport && data.Variants.All(x => x.TypeData.IsObjectDerived);
+        bool supportUnion = env.Apis.UnionAttr && data.Options.LanguageUnionSupport && data.Variants.All(x => x.TypeData.IsObjectDerived);
         if (supportUnion)
             writer.WriteLine("// Union pattern match");
         bool hasEquality = data.Variants.All(x => x.TypeData.EqualityKind.IsValid);
@@ -178,7 +178,7 @@ partial class TypeUnionGenerator
         {
             writer.WriteLine();
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
-            writer.WriteMultipleLines($$"""
+            writer.WriteMultiLines($$"""
                 public static {{data.TypeFullyQName}} Void { get { return new {{data.TypeFullyQName}}(global::Trarizon.Library.Functional.GeneratorServices.GeneratorHelpers.VoidSentinel.Value); } }
                 """);
         }
@@ -240,7 +240,7 @@ partial class TypeUnionGenerator
     private void EmitCastMethod(IndentedTextWriter writer, TypeUnionData data, Env env)
     {
         var @allows = env.AllowsRefStruct ? " where T : allows ref struct" : "";
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             {{Utils.GeneratedCodeAttributeList}}
             [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
             public readonly T Cast<[global::Trarizon.Library.Functional.GeneratorServices.GeneratedTypeUnionVariantTypeParameterAttribute(true)] T>(){{@allows}}
@@ -257,7 +257,7 @@ partial class TypeUnionGenerator
     private void EmitAsMethod(IndentedTextWriter writer, TypeUnionData data, Env env)
     {
         var @allows = env.AllowsRefStruct ? " where T : allows ref struct" : "";
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
             /// <inheritdoc />
             {{Utils.GeneratedCodeAttributeList}}
             [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -289,7 +289,7 @@ partial class TypeUnionGenerator
         if (data.Variants.FirstOrDefault(x => x.TypeData.TypeKind is VariantTypeKind.Void) is { } voidVariant)
         {
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly("void"));
+            writer.WriteMultiLines(DocCommentIsExactly("void"));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public readonly bool IsVoid");
             using (writer.EnterBracketIndentScope('{'))
@@ -309,7 +309,7 @@ partial class TypeUnionGenerator
             foreach (var variant in data.Variants.Where(x => x.TypeData.IsRefLikeType))
             {
                 writer.WriteLine();
-                writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+                writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
                 writer.WriteLine(Utils.GeneratedCodeAttributeList);
                 writer.WriteLine($"public readonly bool Is_{variant.ReadableIdentifier}()");
                 using (writer.EnterBracketIndentScope('{'))
@@ -324,7 +324,7 @@ partial class TypeUnionGenerator
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind is VariantTypeKind.FunctionPointer))
         {
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+            writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsFunctionPointer_{variant.ReadableIdentifier}()");
             using (writer.EnterBracketIndentScope('{'))
@@ -343,7 +343,7 @@ partial class TypeUnionGenerator
         {
             var stars = new string('*', group.Key);
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly($"T{stars}"));
+            writer.WriteMultiLines(DocCommentIsExactly($"T{stars}"));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsPointer{(group.Key <= 1 ? "" : $"{group.Key}")}<T>(){@allows}");
             using (writer.EnterBracketIndentScope('{'))
@@ -358,7 +358,7 @@ partial class TypeUnionGenerator
         {
             var stars = new string('*', variant.TypeData.PointerLevel);
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly($"void{stars}"));
+            writer.WriteMultiLines(DocCommentIsExactly($"void{stars}"));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsVoidPointer{(variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}")}()");
             using (writer.EnterBracketIndentScope('{'))
@@ -375,7 +375,7 @@ partial class TypeUnionGenerator
             {
                 var ptrLv = variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}";
                 writer.WriteLine();
-                writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+                writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
                 writer.WriteLine(Utils.GeneratedCodeAttributeList);
                 writer.WriteLine($"public unsafe readonly bool IsPointer{ptrLv}_{variant.ReadableIdentifier}()");
                 using (writer.EnterBracketIndentScope('{'))
@@ -391,7 +391,7 @@ partial class TypeUnionGenerator
         {
             var ptrLv = variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}";
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+            writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsPointer{ptrLv}ToFunctionPointer_{variant.ReadableIdentifier}()");
             using (writer.EnterBracketIndentScope('{'))
@@ -406,7 +406,7 @@ partial class TypeUnionGenerator
     private void EmitIsOutMethod(IndentedTextWriter writer, ITypeUnionEmitter emitter, TypeUnionData data, Env env)
     {
         var @allows = env.AllowsRefStruct ? " where T : allows ref struct" : "";
-        var @maybeNullWhen = env.MaybeNull ? "[global::System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute(false)] " : "";
+        var @maybeNullWhen = env.Apis.MaybeNullAttr ? "[global::System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute(false)] " : "";
 
         writer.WriteLine("/// <inheritdoc />");
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
@@ -424,7 +424,7 @@ partial class TypeUnionGenerator
             foreach (var variant in data.Variants.Where(x => x.TypeData.IsRefLikeType))
             {
                 writer.WriteLine();
-                writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+                writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
                 writer.WriteLine(Utils.GeneratedCodeAttributeList);
                 writer.WriteLine($"public readonly bool Is_{variant.ReadableIdentifier}(out {variant.TypeData.FullyQName} value)");
                 using (writer.EnterBracketIndentScope('{'))
@@ -439,7 +439,7 @@ partial class TypeUnionGenerator
         foreach (var variant in data.Variants.Where(x => x.TypeData.TypeKind is VariantTypeKind.FunctionPointer))
         {
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+            writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public readonly bool IsFunctionPointer_{variant.ReadableIdentifier}(out {variant.TypeData.FullyQName} value)");
             using (writer.EnterBracketIndentScope('{'))
@@ -458,7 +458,7 @@ partial class TypeUnionGenerator
         {
             var stars = new string('*', group.Key);
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly($"T{stars}"));
+            writer.WriteMultiLines(DocCommentIsExactly($"T{stars}"));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsPointer{(group.Key <= 1 ? "" : $"{group.Key}")}<T>(out T{stars} value){@allows}");
             using (writer.EnterBracketIndentScope('{'))
@@ -473,7 +473,7 @@ partial class TypeUnionGenerator
         {
             var stars = new string('*', variant.TypeData.PointerLevel);
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly($"void{stars}"));
+            writer.WriteMultiLines(DocCommentIsExactly($"void{stars}"));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsVoidPointer{(variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}")}(out void{stars} value)");
             using (writer.EnterBracketIndentScope('{'))
@@ -490,7 +490,7 @@ partial class TypeUnionGenerator
             {
                 var ptrLv = variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}";
                 writer.WriteLine();
-                writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+                writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
                 writer.WriteLine(Utils.GeneratedCodeAttributeList);
                 writer.WriteLine($"public unsafe readonly bool IsPointer{ptrLv}_{variant.ReadableIdentifier}(out {variant.TypeData.FullyQName} value)");
                 using (writer.EnterBracketIndentScope('{'))
@@ -506,7 +506,7 @@ partial class TypeUnionGenerator
         {
             var ptrLv = variant.TypeData.PointerLevel <= 1 ? "" : $"{variant.TypeData.PointerLevel}";
             writer.WriteLine();
-            writer.WriteMultipleLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
+            writer.WriteMultiLines(DocCommentIsExactly(variant.TypeData.MinimalQName));
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine($"public unsafe readonly bool IsPointer{ptrLv}ToFunctionPointer_{variant.ReadableIdentifier}(out {variant.TypeData.FullyQName} value)");
             using (writer.EnterBracketIndentScope('{'))
@@ -541,7 +541,7 @@ partial class TypeUnionGenerator
         // VariantTypes
 
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
-        writer.WriteMultipleLines($$"""
+        writer.WriteMultiLines($$"""
                 private static class __ut_MetadataProvider
                 {
                     public static readonly Type[] VariantTypes = new global::System.Type[] { {{data.Variants.Select(x => $"typeof({x.TypeData.FullyQName})").JoinToString(", ")}} };
@@ -631,7 +631,7 @@ partial class TypeUnionGenerator
 
         writer.WriteLine(Utils.GeneratedCodeAttributeList);
         writer.WriteLine(Utils.AggressiveInliningAttributeList);
-        if (env.UnscopedRef)
+        if (env.Apis.UnscopedRefAttr)
             writer.WriteLine(Utils.UnscopedRefAttributeList);
         writer.WriteLine($"private readonly ref readonly T DangerousGetValueRef<T>()");
         using (writer.EnterBracketIndentScope('{'))
@@ -648,7 +648,7 @@ partial class TypeUnionGenerator
             {
                 writer.WriteLine(Utils.GeneratedCodeAttributeList);
                 writer.WriteLine(Utils.AggressiveInliningAttributeList);
-                if (env.UnscopedRef)
+                if (env.Apis.UnscopedRefAttr)
                     writer.WriteLine(Utils.UnscopedRefAttributeList);
                 writer.WriteLine($"private readonly ref readonly {variant.TypeData.FullyQName} DangerousGetValueRef_{variant.ReadableIdentifier}()");
                 using (writer.EnterBracketIndentScope('{'))
@@ -666,7 +666,7 @@ partial class TypeUnionGenerator
             // void*
             writer.WriteLine(Utils.GeneratedCodeAttributeList);
             writer.WriteLine(Utils.AggressiveInliningAttributeList);
-            if (env.UnscopedRef)
+            if (env.Apis.UnscopedRefAttr)
                 writer.WriteLine(Utils.UnscopedRefAttributeList);
             writer.WriteLine($"private readonly unsafe ref readonly void* DangerousGetPointerTypeValueRef()");
             using (writer.EnterBracketIndentScope('{'))

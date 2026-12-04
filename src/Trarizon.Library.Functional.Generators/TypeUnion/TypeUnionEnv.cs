@@ -2,11 +2,14 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Trarizon.Library.Functional.Generators.TypeUnion;
 
+public record struct EnvApis(
+    bool MaybeNullAttr,
+    bool UnscopedRefAttr,
+    bool UnionAttr
+);
+
 internal sealed record class Env(
-    bool MaybeNull,
-    bool UnscopedRef,
-    bool UnionAttribute,
-    bool IUnion,
+    EnvApis Apis,
     string? TargetFramework,
     LanguageVersion LanguageVersion
 )
@@ -17,7 +20,7 @@ internal sealed record class Env(
         {
             if (TargetFramework is null)
                 return false;
-#if ROSLYN_4_9_2_OR_GREATER
+#if CSHARP_13
             if (LanguageVersion < LanguageVersion.CSharp13)
                 return false;
 #endif
@@ -51,7 +54,7 @@ internal sealed record class Env(
         {
             if (TargetFramework is null)
                 return false;
-#if ROSLYN_4_9_2_OR_GREATER
+#if CSHARP_12
             if (LanguageVersion > LanguageVersion.CSharp12)
                 return true;
 #endif

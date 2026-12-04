@@ -315,7 +315,7 @@ partial class TypeUnionGenerator
 
         ParameterInfo SelectParameterData(IParameterSymbol param)
         {
-#if ROSLYN_4_9_2_OR_GREATER
+#if SCOPED_KEYWORD
             var @scoped = param.ScopedKind is ScopedKind.None ? "" : "scoped";
 #else
             var @scoped = "";

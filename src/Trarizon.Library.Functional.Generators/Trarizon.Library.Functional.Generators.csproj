@@ -14,7 +14,7 @@
     <!-- References -->
 
     <PropertyGroup Condition="$(TrarizonRoslynVersion) == 'Modern'">
-        <DefineConstants>$(DefineConstants);ROSLYN_4_9_2_OR_GREATER</DefineConstants>
+        <DefineConstants>$(DefineConstants);SCOPED_KEYWORD;CSHARP_12;CSHARP_13</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup Condition="$(TrarizonRoslynVersion) == 'Modern'">
